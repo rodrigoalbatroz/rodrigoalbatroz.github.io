@@ -1,0 +1,38 @@
+name: Clean v3 text
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          months = 'JAN|FEB|FEV|MAR|APR|ABR|MAY|MAI|JUN|JUL|AUG|AGO|SEP|SET|OCT|OUT|NOV|DEC|DEZ|DIC'
+          s = re.sub(r'(\d)\s*[—–]\s*(\d)', r'\1 to \2', s)
+          s = re.sub(r'(\d)\s*[—–]\s*(PRESENT|PRESENTE|ACTUALIDAD)', r'\1 to \2', s)
+          s = re.sub(r'\b(' + months + r')\s*[—–]\s*(' + months + r')\b', r'\1 to \2', s)
+          s = re.sub(r'>\s*[·•]\s*', '>', s)
+          s = re.sub(r'(["\'])\s*[·•]\s*', r'\1', s)
+          s = re.sub(r'\s*[·•]\s*', ', ', s)
+          s = re.sub(r'\s+[—–]\s+', ', ', s)
+          s = s.replace('—', ', ').replace('–', ' to ')
+          s = re.sub(r'\.{3,}', '.', s)
+          s = re.sub(r',\s*,', ',', s)
+          s = re.sub(r'\s+,', ',', s)
+          assert '·' not in s and '—' not in s and '•' not in s
+          assert 'ATTACK THE BALL' in s and 'BELIEF' in s
+          p.write_text(s, encoding='utf-8')
+          print('cleaned', len(s))
+          PY
+          rm -f .github/workflows/clean-v3.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Clean dashes and bullet dots in website v3 text"
+          git push
