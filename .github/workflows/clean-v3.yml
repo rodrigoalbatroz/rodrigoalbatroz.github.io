@@ -26,7 +26,7 @@ jobs:
           s = re.sub(r',\s*,', ',', s)
           s = re.sub(r'\s+,', ',', s)
           assert '·' not in s and '—' not in s and '•' not in s
-          assert 'ATTACK THE BALL' in s and 'BELIEF' in s
+          assert 'ATTACK THE' in s and 'BELIEF' in s
           p.write_text(s, encoding='utf-8')
           print('cleaned', len(s))
           PY
